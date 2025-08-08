@@ -8,50 +8,26 @@ Original file is located at
 """
 
 # Commented out IPython magic to ensure Python compatibility.
-# %pip install streamlit
+# %pip install streamlit transformers
 
 import streamlit as st
+from transformers import pipeline
 
-st.set_page_config(
-    page_title="mic test 123",
-)
+# Load the sentiment analysis pipeline (reusing the classifier from the previous cell)
+@st.cache_resource
+def get_classifier():
+  return pipeline("sentiment-analysis")
 
-st.title("mic test 123")
+classifier = get_classifier()
 
-st.sidebar.success("Select a page above.")
+st.title("Sentiment Analysis App")
 
-# Define the pages
-def home_page():
-    st.header("Home Page")
-    st.write("Welcome to the home page!")
+text_input = st.text_area("Enter text for sentiment analysis:")
 
-def page1():
-    st.header("Page 1")
-    st.write("This is Page 1 content.")
+if text_input:
+    result = classifier(text_input)
+    sentiment = result[0]['label']
+    score = result[0]['score']
 
-def page2():
-    st.header("Page 2")
-    st.write("This is Page 2 content.")
-
-def page3():
-    st.header("Page 3")
-    st.write("This is Page 3 content.")
-
-# Create a dictionary of pages
-pages = {
-    "Home": home_page,
-    "Page 1": page1,
-    "Page 2": page2,
-    "Page 3": page3,
-}
-
-# Get the current page from the query parameters (for direct links) or use the selectbox
-query_params = st.experimental_get_query_params()
-selected_page_name = query_params.get("page", ["Home"])[0]
-
-# Use a selectbox in the sidebar for navigation
-selected_page_name = st.sidebar.selectbox("Choose a page", pages.keys(), index=list(pages.keys()).index(selected_page_name))
-
-# Display the selected page
-pages[selected_page_name]()
-
+    st.write(f"Sentiment: {sentiment}")
+    st.write(f"Score: {score:.2f}")
